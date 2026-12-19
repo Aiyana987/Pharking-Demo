@@ -10,7 +10,11 @@
 
 在 Pharking 文件夹执行 python -B -X utf8 -m unittest discover -v。未安装扫描识别或专项训练依赖时，对应测试标为跳过。评委演练无需 PyTRIO 账号。
 
-SHA-256　861031d8e3694a51bd90553f624a9008e160ed05c4211828e3f7b3b46a769c26
+SHA-256　df9f23ead961ae45ad82b2fa1881e282455803409ab4a9ddc8af8cfd5d584988
+
+已复核全部 127 项测试。无外部依赖的 Python 3.13 环境通过 90 项，其余 37 项需要可选依赖。完整测试环境通过 127 项。包内 MANIFEST.sha256 列出各文件的校验值。扫描件和图片的可选离线组件见 [发行页](https://github.com/Aiyana987/Pharking-Demo/releases)。
+
+[下载 4B 微调参数和本地重建工具](https://github.com/Aiyana987/Pharking-Demo/releases/tag/pharking-4b-r5) · 可选 Q8_0 或 BF16 底座。基础演练无需下载大模型。
 
 ## 两种体验方式
 
