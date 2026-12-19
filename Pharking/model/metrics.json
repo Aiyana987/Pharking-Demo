@@ -1,0 +1,105 @@
+{
+  "dataset": "https://zenodo.org/records/7689970",
+  "archive_sha256": "9751fb2c95018f3837a31946da92b7a0c63c161d2845bf984e7d7a73880d2946",
+  "splits": {
+    "train": {
+      "documents": 1108,
+      "texts": 2898,
+      "rejected_spans": [],
+      "events": 3006,
+      "drug_and_effect": 2758,
+      "sft_sources": 2655,
+      "sft_examples": 5851,
+      "sha256": "d14af65815f0a0e369827ac0f554c3eed21c82c63c50f2b77c0dcc01385c8632"
+    },
+    "dev": {
+      "documents": 371,
+      "texts": 961,
+      "rejected_spans": [],
+      "events": 1003,
+      "drug_and_effect": 899
+    },
+    "test": {
+      "documents": 359,
+      "texts": 968,
+      "rejected_spans": [],
+      "events": 1010,
+      "drug_and_effect": 897
+    }
+  },
+  "group_overlap": 0,
+  "normalized_context_overlap": 0,
+  "cpu_model": {
+    "type": "averaged perceptron, 5 epochs, seed 29",
+    "sha256": "69a014214785edeea2654ec39cc122ed8772b9f926f9c1a02730461f8475c124",
+    "evaluation": "Strict span micro scores. D=drug, I=indication, E=effect. No relation or causality metric.",
+    "dev": {
+      "D": {
+        "tp": 1019,
+        "pred": 1293,
+        "gold": 1208,
+        "precision": 0.7881,
+        "recall": 0.8435,
+        "f1": 0.8149
+      },
+      "I": {
+        "tp": 154,
+        "pred": 374,
+        "gold": 336,
+        "precision": 0.4118,
+        "recall": 0.4583,
+        "f1": 0.4338
+      },
+      "E": {
+        "tp": 512,
+        "pred": 1225,
+        "gold": 955,
+        "precision": 0.418,
+        "recall": 0.5361,
+        "f1": 0.4697
+      },
+      "all": {
+        "tp": 1685,
+        "pred": 2892,
+        "gold": 2499,
+        "precision": 0.5826,
+        "recall": 0.6743,
+        "f1": 0.6251
+      }
+    },
+    "test": {
+      "D": {
+        "tp": 1032,
+        "pred": 1304,
+        "gold": 1219,
+        "precision": 0.7914,
+        "recall": 0.8466,
+        "f1": 0.8181
+      },
+      "I": {
+        "tp": 162,
+        "pred": 365,
+        "gold": 351,
+        "precision": 0.4438,
+        "recall": 0.4615,
+        "f1": 0.4525
+      },
+      "E": {
+        "tp": 493,
+        "pred": 1215,
+        "gold": 948,
+        "precision": 0.4058,
+        "recall": 0.52,
+        "f1": 0.4558
+      },
+      "all": {
+        "tp": 1687,
+        "pred": 2884,
+        "gold": 2518,
+        "precision": 0.585,
+        "recall": 0.67,
+        "f1": 0.6246
+      }
+    }
+  }
+}

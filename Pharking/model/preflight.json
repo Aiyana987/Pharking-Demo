@@ -1,0 +1,17 @@
+{
+  "candidate_model": "Qwen/Qwen3.5-4B",
+  "rank_proposal": 8,
+  "epochs_proposal": 1,
+  "cloud_enabled": false,
+  "source_count": 5851,
+  "synthetic_count": 18,
+  "deduplicated_count": 5867,
+  "conflicting_prompts_removed": 1,
+  "empty_output_count": 12,
+  "one_epoch_shifted_tokens": 719602,
+  "supervised_tokens": 171036,
+  "max_shifted_tokens": 242,
+  "p95_shifted_tokens": 159,
+  "sha256": "1294329ec880ab67f9ac3ba5c739b3c6146ace02b51b1036c09e34ed384a9c2f",
+  "preflight": "local only; no SDK calls; cost and rights not checked"
+}

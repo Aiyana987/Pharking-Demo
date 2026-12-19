@@ -1,0 +1,3 @@
+# Text-based PDF and Office. Plain text works with the Python standard library.
+pypdf==7.4.0
+defusedxml==0.7.1

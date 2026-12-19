@@ -18,7 +18,7 @@ main,header>div{max-width:1160px;width:93%;margin:auto}header{background:white;b
 <div class="top">
 <small>01　/　文献复核体验</small>
 <h1>如果患者还没入组，耳聋发生了吗？</h1>
-<p>同一句话里可能既有药名，也有症状。对照原文，看看模型提取了什么，再决定哪些线索值得保留。</p>
+<p>这里回放团队自写样例的真实回答。请对照原句，判断是否保留模型列出的事件。工作台支持换文献、复核和导出。AStudio 与 Spark-X2.6 仅用于独立的限定案例取证，未接入工作台或微调模型。</p>
 <div class="line"><button id="first" class="primary">看一个误报</button><button id="second">看一个正确判断</button><button id="jump">查看六种方法的实测结果 ↓</button></div>
 </div>
 <section>
@@ -37,6 +37,7 @@ main,header>div{max-width:1160px;width:93%;margin:auto}header{background:white;b
 <div class="bar"><h2>哪些线索找对了？</h2><div><button data-set="public">公开英文 128 段</button><button data-set="common">共同返回 118 段</button><button data-set="probes">自写难例 24 段</button></div></div>
 <p id="interpret" class="sub"></p>
 <div class="table"><table><thead><tr><th>方法</th><th>精确率</th><th>召回率</th><th>综合分 F1</th><th>命中 / 应找</th><th>多列</th><th>漏掉</th><th>误作肯定</th><th>整段匹配</th><th>有效输出</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="note">¹ 在 128 段公开英文中，35B 原版原样 F1 为 5.95%，事后仅去除外层代码框得到 47.32%。微调路径两种口径均为 61.20%。该路径含试跑共 160 条，模型标识逐字回显 0 条，无法凭响应独立确认权重身份。</p>
 <p class="note">药名、结果原词与陈述状态全对才算命中。精确率看模型列出的组合有多少对，召回率看应找的组合找回多少。F1 用两者的调和平均衡量取舍。误作肯定指将否定或推测归为普通陈述。</p>
 <details><summary>计分规则、样本限制与模型差异</summary><p>整段匹配还要求所有计分词和用药原因一致。表中按组合计数，同一段可含多个组合。空结果也可能是正确答案。有效输出表示通过格式与引词检查。云端 4B 有 10 段未返回，全部英文组仍保留这些段的漏项。</p><p>¹ 原版 35B 仅去掉整段外层代码框，保留内部内容。4B 为 Qwen3.5-4B，35B 为 Qwen4-35B-A3B。两个云端微调请求均带保存路径，接口没有逐字回显完整权重路径。Q8 指本机 8 位文本底座加载第 82 步微调参数。重复推理的 152 条输出与首次逐字一致。</p><p>公开英文来自 PHEE 数据集，24 条中英文难例由团队编写。样本已用于开发诊断。结果无法证明新文献上的表现或实际人工节时，不能直接判断因果关系或上报资格。</p></details>
 </section>
@@ -84,7 +85,7 @@ document.querySelectorAll('[data-choice]').forEach(b=>b.onclick=()=>{const i=+el
 const percent=x=>x==null?'—':(x*100).toFixed(2)+'%';
 function scores(set){
  el('scores').replaceChildren();
- el('interpret').textContent=({public:'本地 4B 列出 150 组，命中 100 组。仍漏掉 54 组，复核时需要回看原文。',common:'只看各方法都返回的英文片段，云端 4B 与本地 Q8 的综合分相差约 0.95 个百分点。',probes:'在团队编写的 24 条中英文难例里，Flash 得分最高。该组规模小，无法代表全部文献。'})[set];
+ el('interpret').textContent=({public:'本地 4B 的 F1 为 65.79%（128 段公开英文、曾用于前轮诊断、非全新盲测，漏 54 组、多列 50 组）。10 组否定或推测被误作肯定。工作台提示与这次冻结评测不同。',common:'只看各方法都返回的英文片段，云端 4B 与本地 Q8 的综合分相差约 0.95 个百分点。',probes:'24 段自写难例用于开发，非盲测。Flash 的 F1 为 95.65%，本机 4B 为 64.29%。样本很少，不能推断真实业务表现。'})[set];
  for(const k of names){
   const s=data.metrics[k][set],r=put(el('scores'),'tr','',k==='q8'?'local':'');
   for(const t of [data.labels[k],percent(s.precision),percent(s.recall)])put(r,'td',t);

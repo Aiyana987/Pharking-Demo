@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pharking · 任务依赖与产品架构</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#142f36;font:14px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #d0dedb;padding:7px 11px;border-radius:7px}button:hover{border-color:#137561}main,header>div{width:min(95%,1650px);margin:auto}header{background:#102c32;color:white}.row,header>div,nav,.switch{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}header>div{min-height:66px}header strong{font:bold 24px Arial;letter-spacing:-.6px}header b{font:12px Consolas,monospace;color:#9ddccb;letter-spacing:1px}nav{gap:4px}nav button{background:none;border:none;color:#bfd0d5;border-radius:0;padding:21px 16px;border-bottom:3px solid transparent}nav .on{color:white;border-color:#72dbbc}h1,h2,h3,p{margin:0}h1{font-size:27px;letter-spacing:-.45px}h2{font-size:19px}h3{font-size:14px;margin:14px 0 3px}p{color:#4d6368}.heading{padding:22px 0}.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,400px);gap:16px;align-items:start}section,aside{background:white;border:1px solid #d7e0dd;border-radius:13px;overflow:hidden}aside{padding:20px;position:sticky;top:10px}.bar{padding:11px 14px;border-bottom:1px solid #dce5e3}.bar button{padding:4px 10px}.small,small{font-size:12px;color:#60787b}.scroll{overflow:auto;background-image:radial-gradient(#d9e4e0 .7px,transparent .7px);background-size:16px 16px;background-color:#fcfdfc;max-height:75vh;cursor:grab}.scroll.drag{cursor:grabbing;user-select:none}.canvas{position:relative;margin:0 auto;min-width:800px}.node{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 12px;background:white;border:1px solid #bfd1cf;border-left:4px solid #88a6a9;border-radius:9px;box-shadow:0 2px 4px #102c3208;line-height:1.3;text-align:left}.node .row{width:100%;gap:3px}.node strong{font-size:14px;white-space:nowrap}.node small,.key{font:12px Consolas,monospace;font-weight:bold;color:#446b6c}.node.sel{background:#0e544e;color:white;border-color:#0e544e;box-shadow:0 3px 10px #0b403229}.node.sel small,.node.sel .label{color:#bceadb}.node.linked{border-color:#12816f}.node.done{border-left-color:#0a9271}.node.ext{border-left-color:#d38b41}.node.wait{border-left-color:#8275ab}.label{font-size:11px;color:#60787b}.node.ext .label{color:#a44f09}.node.ext.sel .label{color:white}.node.dim{opacity:.36}.badge{font-size:12px;border-radius:5px;background:#e2f4ed;padding:3px 8px;color:#176751}.wait .badge,.badge.wait{color:#735091;background:#f1eafa}.badge.ext{color:#954f0e;background:#fff0d9}svg{position:absolute;inset:0;pointer-events:none}.key{letter-spacing:1.1px}.marks{display:flex;flex-wrap:wrap;gap:11px}.marks button{padding:4px 8px;font-size:12px}.tip{border-radius:7px;padding:10px 13px;margin:13px 0 0;background:#eff7f4;color:#205950;font-size:13px}.foot{margin:14px 0 25px}.detail{padding:18px 22px}.detail p{max-width:950px;margin-top:6px}.detail h3{margin-top:18px;font-size:17px}aside p{font-size:13px}aside h2{margin:6px 0 11px}aside button{margin:3px 0}textarea{height:70px;width:100%;border:1px solid #d7e1dc;border-radius:7px;font:inherit;padding:6px;resize:vertical}.switch{justify-content:flex-start}.switch label{font-size:13px}.swatch{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}#locate{background:#126955;color:white}#tag{color:#006c5b}#err{color:#a34232}input[type=checkbox]{accent-color:teal}
+@media(max-width:930px){.grid{display:flex;flex-direction:column}aside,section{width:100%}.scroll{max-height:59vh}header>div{padding-top:10px}nav{width:100%;gap:2px}nav button{padding:9px 6px}h1{font-size:21px}.heading{padding:12px 0}.heading p{font-size:13px}aside{position:static}.bar{padding:10px}.scroll{cursor:auto}}
+@media print{.scroll{max-height:none;overflow:visible}.canvas{zoom:.7!important}aside{position:static}.grid{display:block}nav,.switch,.bar button,.node.dim{opacity:1}button{color:#152b32}.node.sel{color:black;background:white}.foot{display:none}}
+#progress{display:flex;align-items:center;gap:20px;margin:0 0 14px;padding:14px 18px;border-radius:12px;background:#fff;border:1px solid #d7e0dd}#progress[hidden]{display:none}#progress b{font-size:22px;white-space:nowrap;color:#0e544e;letter-spacing:-.4px}#progress p{font-size:13px;flex:1}#progress meter{width:100%;height:10px;display:block;accent-color:#08735f}#progress button{font-weight:600;color:#126955}#progress div{min-width:140px}.badge.future{color:#516775;background:#edf1f6}@media(max-width:700px){#progress{display:grid;grid-template-columns:1fr auto;gap:8px}#progress p{grid-row:2;grid-column:1/-1}}
+</style></head>
+<body><header><div><div><strong>Pharking</strong>　<b>历史版本 · 研发过程记录</b></div><nav><button data-key="build" class="on">任务依赖</button><button data-key="run">文献处理</button><button data-key="learn">反馈与训练</button><button data-key="prd">产品决策</button></nav></div></header>
+<main><div class="row heading"><div><div id="tag" class="key"></div><h1 id="title"></h1><p id="lead"></p></div><div class="switch"><button id="save">导出备注 ↓</button><button id="load">导入备注</button><input hidden type="file" id="file" accept=".json"></div></div>
+<div id="progress" hidden></div>
+<div class="grid"><section><div class="row bar"><div class="small">实线表示任务依赖，虚线表示条件分支。按节点等权统计验收进度，与效果和比赛得分无关。</div><div class="switch"><label><input id="cloud" type="checkbox">突出云端</label><button id="minus">−</button><span id="zoom">100%</span><button id="plus">＋</button><button id="fit">适宽</button></div></div>
+<div class="scroll"><div class="canvas"></div></div><div class="bar small" id="legend"></div></section><aside id="side"></aside></div>
+<section id="prd" hidden class="detail">
+<div class="key">PRODUCT BRIEF / 01</div><h2>把药物安全文献整理成可核对的表格</h2>
+<p>使用者是需要从论文或病例材料中整理线索的药物警戒（PV）人员。直接交付带出处的结构化记录，长期目标是通过已复核样本降低同类错误。产品不判断药物因果、不识别法定上报资格、不生成监管报文。</p>
+<h3>先让人拿到可用的结果</h3><p>粘贴原文，或拖入 PDF、TXT、Markdown、DOCX、PPTX、图片或 ZIP。逐份预览，核实出处和未读页后再入库。可指定药物和目标字段。按药物提及与目标词提及逐条定位，记录原判、否定、跨句警告、人工决定、来源句号和页码。用户可排除、改判、补录、撤回，随时导出 CSV 和全量 JSON。语料不限定语言，英文有本地模型，中文有规则，其他语言只承诺原文保留及人工补录。</p>
+<h3>技术选择和限制</h3><p>离线执行器根据缺失的信息回读原文，按规则限制跨句和跨患者关联。通用模型的自主选工具只在 AStudio 核验支线设计，实际参与范围按原生轨迹说明。若引入第二个角色，应先在同一批新案例上比较纠错数、新增错误、延迟和成本。暂不接入 OpenViking。</p>
+<h3>反馈单独积累</h3><p>手动决定立即保存，不等待后训练。经授权的整篇复核记录可生成本地候选快照。离线测试分组与候选池隔离，模型提升需看固定输入的结构化字段、错误数和漏提率。拒答和格式错误计入分母。自动付费训练、自动发布均未开启。</p>
+<h3>演示顺序</h3><p>先导入没有预标药名位置的新段落，点一次引文，排除一个错误、补录一个遗漏，导出带状态的表格。再打开训练页解释数据如何进入候选池。端到端效果看完成同一任务用时、错填和漏填数；当前尚无行业用户效率实验。</p>
+<h3>现场交付</h3><p>按开幕式第 76、77、84 页保守安排，12 月 19 日 17:30 建议首交，18:30 硬截止。交付须另核队长、唯一赛道、可访问的源码或部署包、1–3 分钟无剪辑录屏、一页案例卡和平台原生实据。未在图上附加任何主机、人员或外部提交动作。</p>
+</section>
+<p class="small foot" id="err">点击任一任务，查看它依赖的输入、后续影响和验收方法。图上的笔记单独保存，不会运行程序或训练模型。</p></main>
+<script>
+const q=s=>document.querySelector(s),esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const labels={done:'已完成',ext:'云端 · 待核',wait:'待执行',future:'后续计划'};
+const graph={
+build:[
+['P1',0,2,'锁定输入与交付','done','','文献、目标药名与提取范围。','定义药物提及、目标词、证据句、人工修改和导出字段。','用户不提供事件位置也能开始。'],
+['D1',1,.5,'语料与测试隔离','done','P1','PHEE 发布包与许可说明。','验证文件指纹、原文区间、来源分组和规范化文本交集。','训练、开发、测试来源组互斥。'],
+['E1',1,2,'文献与证据索引','done','P1','多格式文档、图片、ZIP 或粘贴原文。','本地预览，逐页选择文字层或 OCR。按出处分句，保存字符位置与指纹。','保留文件名、原件位置、识别方式和未读原因。缺页阻止整篇授权。'],
+['A1',1,3.5,'平台查证工具','done','P1','编号固定的两份自写材料。','实现独立只读工具和平台输入格式。','只读起始句与指定相邻句，无参考标签。'],
+['D2',2,0,'构造监督微调样本','done','D1','训练划分中的结构化标注。','按原文片段与目标药名构造指令，保留原词。','R5 冻结 5,234 条，仅对回答和结束符计算损失。'],
+['M1',2,1,'本地小模型','done','D1','训练集的药物、治疗对象、结果词段。','训练平均感知机，保存权重并报告分字段结果。','只在独立英文测试集计算严格区间 F1。'],
+['E2',2,2,'程序控制与补查','done','E1','句子索引、目标与处理上限。','缺药名时回查相邻句，明确否定和多主体风险。','跨患者测试拦截，越界或错引不入表。'],
+['U1',2,3,'复核页面与存储','done','P1','统一记录格式。','构建逐字定位、改判、补录、撤回和历史。','页面刷新后人工修改保留。'],
+['A2',2,4,'AStudio 实际调用','done','A1','R01 的两份自写案例。','平台读句、补查与测试，按案号留存材料。','R01 收到五张截图及两份导入文本。模型选择画面不证明后台路由，R02 单列。'],
+['M2',3,.45,'云端训练 4B','done','D2','R5 原版基线与 5,234 条训练样本。','PyTRIO 训练一次，82 步，含初始化和保存共 15 分 28 秒。','已核对推理权重回执，估算 ¥4.46。权重未上线。'],
+['R1',3,1.95,'提取与证据合并','done','M1 E2 U1','识别词段、原文索引、复核接口。','按句和词段建立候选，保留风险提示。','句内和跨句能分别定位，不声称因果。'],
+['A3',3,3.55,'核验结果对照','done','A1 U1 ?A2','平台 JSON、样例编号与原文。','按编号比对并拦截错引。无真实轨迹时只能测试接口。','导入不能覆盖本地判断，平台来源需外部核验。'],
+['M3',4,0,'四组对照与误判','done','M2','128 段公开英文、24 段自写中英文分开对照。','微调请求返回 142 条。公开组含 10 条失败，严格综合分 64.85%，Flash 44.44%。','误把否定或推测当普通陈述 10 组，Flash 5 组。两版接口不同，响应未回显权重路径。暂不自动采用。'],
+['M4',5,0,'35B 本地预检','done','M3','沿用相同任务，使用 Qwen4 兼容分词模板，独立开发包 0.2.13。','核对 5,234 条的回答边界，生成 8 条试跑和 152 条评测输入，不读取评测答案。','共 1,039,444 个训练位置。训练与两轮推理加余量估算 ¥8.56。'],
+['M5',6,0,'云端 35B 原版','done','M4','8 条开发试跑和 152 条正式回归。','160 条全部返回。模型名和输入长度均与预期一致。原版 140 条带 Markdown 代码框。','公开英文组原样综合分 5.95%，只去代码框 47.32%。保留两种评价口径。'],
+['M6',7,0,'云端 35B 微调','done','M5','5,234 条样本与原版同题评测。','82 步已完成，核对 1,039,444 个训练位置和 166,658 个回答监督位置。','已校验保存回执，初始化到保存约 49 分 04 秒，训练费用估计 ¥6.69。'],
+['M7',8,0,'35B 同题复核','done','M6','原版与微调后各 160 条正常返回，8 条试跑不计分。','同样去掉外层代码框后，128 段公开英文综合分 47.32% → 61.20%，24 段自写难例 69.23% → 66.67%。','请求路径符合回执，微调回答未回显完整权重地址。暂不默认上线。'],
+['M8',9,0,'两轮回答复核','done','M7','142 条 4B 与 152 条 35B 微调回答。','通过本机函数和独立 MCP 工具两次复核。共同返回的 118 段英文，4B 需增删 132 项，35B 需 161 项。','两路结果一致。35B 的 10 组错误肯定中 6 组标记状态冲突，1 组提示语境，3 组进入普通复核。'],
+['M9',10,0,'新样本验证','wait','M8','与既有评测隔离的新来源与人工核对记录。','重点检查研究条件误报、否定与推测、药名截短、服务失败和实际改表时间。','未验证前保留人工核定，不自动切换模型。'],
+['R2',4,1.3,'带出处的导出','done','R1','处理状态和原文证据。','输出 CSV 及全量 JSON，含未决和排除项。','重新打开文件能逐条对照原文。'],
+['F1',4,2.55,'纠错与训练准备','done','R1 D2','复核记录和允许本地复用的声明。','过滤冲突并冻结训练候选，不阻塞本篇导出。','撤销许可后不再进入下一轮快照。'],
+['A4',4,4,'原生贡献核对','wait','A2 A3','R01 已验收。R02 回传只收到测试转述。','R02 复查否定状态与案号断言，补原生截图和清单。','分开记录主产品与平台贡献。缺证据的内容不列为平台完成。'],
+['Q1',5,1.5,'端到端验收','done','R2 F1 A3','本地样例、PDF、异常输入、人工修订。','该阶段的测试通过，含离线扫描页识别。当前测试以 CURRENT.md 为准。另有 16 条自写场景复测，保留英文集诊断。','本地流程可用。英文 968 条材料中，候选覆盖 1,132 个标注药名与事件词组合中的 496 个，含待补和否定。'],
+['Q2',5,3,'录屏与案例卡','wait','R2 ?A4 ?M3','可用版本和实际证据。','录制 1–3 分钟无剪辑视频，准备一页案例卡。','只展示真实完成项，标记运行与回放。'],
+['S1',6,2,'交件与回执','wait','Q1 Q2 A4','源码或包、视频、案例卡、平台证据。','核验可访问性与主赛道，队长实际提交。','需收到真实回执。云端微调不阻塞基本应用。']
+],
+run:[
+['T1',0,2,'导入文献','done','','拖入文献或粘贴原文。','选 ZIP 成员，核对 OCR、出处、目标药与提取范围。','多篇分开建档，损坏项独立重试，未读页保留原因。'],
+['T2',1,2,'索引原文','done','T1','提取出的文本。','分句并保存 Unicode 字符位置和版本。','来源句能回读。'],
+['T3',2,.65,'识别候选','done','T2','各句文本。','英文词段模型和中英文词表，匹配目标药。','无匹配要保留人工补录。'],
+['T4',2,2,'否定与主体检查','done','T2','当前句、条件表达和患者切换信号。','按规则识别否定和语境风险。','否定不得默认计作发生。'],
+['T5',2,3.35,'按需回读上下文','done','?T2','本句有字段、缺药名时调用。','同页回读前一至两句。发现主体切换则停止。','跨句关联标明风险，未决保留提示。'],
+['T6',3,2,'固定原文证据','done','T3 T4 ?T5','药名、字段、候选位置。','按原文重取药物和字段，校验位置，输出候选清单。','定位一致不等于语义正确。'],
+['T7',4,.6,'原文与人工补录','done','T6','缺失的药名或字段。','逐字引用后补录，错引拦截。','同一个词多次出现时指定起点。'],
+['T8',4,2,'确认、改判与排除','done','T6','逐条选择候选。','记录修改前后值和版本，复核可以撤回。','冲突版本拒绝覆盖。'],
+['T9',4,3.4,'保留未决','done','T6','多药、多患者或缺失语境。','标明不确定及缺项。','不把未决删除或当成结论。'],
+['T10',5,1.2,'立即导出','done','T6 ?T7 ?T8 ?T9','当前版本。','CSV 表、含审计历史的 JSON。','无需等待学习或外部请求。'],
+['T11',5,3.1,'候选反馈','done','?T7 ?T8','完整人工复核和授权。','只在允许本地复用时纳入反馈。','详情见反馈与训练图。']
+],
+learn:[
+['F0',0,2,'人工复核完成','done','','原文、原始建议和修改记录。','当前工作立即保存，不等待模型。','未决和否定分别记录。'],
+['F1',1,.8,'交付本次记录','done','F0','当前版本。','随时可导出。','不依赖任何训练。'],
+['F2',1,2.2,'收集确认与改错','done','F0','用户授权本地复用，样例除外。','混合正确样本、补录、纠错和排除，按来源分组。','允许撤回，排除歧义与多事件混合。'],
+['F3',1,3.6,'待补与冲突','done','?F0','证据不全或归属含糊。','保留记录，等待再次复核。','不强行生成标签。'],
+['F4',2,2.2,'自动形成候选批次','done','F2','至少 12 个有效样本、3 份来源、2 条修订。','阈值为演示参数，按内容去重并保存本地快照。','相同快照只保存一次，修改或撤回后失效。'],
+['F10',2,3.7,'提示相似纠错','done','F2','同药物、同字段，且原文相似的历史修订。','显示过去的证据与决定，点击可回到原记录。样例只与样例匹配。','不覆盖当前初判。撤销复用授权后不再展示。'],
+['F5',3,2.2,'授权与独立评估集','wait','F4','本地样本及预留的验证文献。','另核云端出域权限、脱敏、来源去重与费用。','本地复用许可不包含云端使用权。'],
+['F6',4,2.2,'候选模型后训练','ext','F5','通过校验的独立训练数据。','用 PyTRIO 训练候选适配器。自动触发仍待授权与实现。','只能使用训练划分，保存权重版本及用量。'],
+['F7',5,.85,'对照、拒绝退化','future','F6','底座与新版本。','比较固定新文献上的准确性和人工修订工作量。','关键错误增加时保持旧版。'],
+['F8',5,3.4,'历史错误回归','future','F6','独立回归集。','复查否定、跨患者、补漏和错引问题。','与新盲测结果分开。'],
+['F9',6,2.2,'人工发布或回退','future','F7 F8','效果证据、用户批准。','通过后供下一批文献使用。','未通过则旧版继续运行，历史人工判断不可覆盖。']
+]};
+const config={build:['01 / BUILD','研发任务依赖图','每一行展示可并行的工作。选中节点看上游、下游和可绕开的分支。'],run:['02 / REVIEW','一篇文献如何变成一张复核表','按证据流转，补查与人工处理可以按需介入。'],learn:['03 / FEEDBACK','一次交付，两条后续路径','人工纠错进入候选池。当前交付不用等待后训练。'],prd:['04 / SCOPE','产品范围与验收','按当前已实现的能力与后续计划分别说明。']};
+let mode='build',chosen='M2',zoom=1,notes={};const key='pharking-deps-v2';
+const focus={
+ build:['M8','35B 已完成 82 步和同题复测。已将两轮共 294 条回答送入复核工具。保留人工核定，新样本效果待验证。','查看两轮复核'],
+ run:['T3','现有控制器能交付带证据的复核表。下一步先补漏，重点看是否找到完整的结果词，保留人工补录与未决。','查看识别'],
+ learn:['F5','已实现相似纠错提示和本地候选快照。复用授权、训练、对照、回归、发布各有独立条件。','查看下一步']
+};
+try{notes=JSON.parse(localStorage.getItem(key)||'{}')||{}}catch{}
+const deps=n=>n[5].split(' ').filter(Boolean);
+function draw(fit=false){
+ const g=graph[mode];q('.grid').style.display=g?'':'none';q('#prd').hidden=!!g;
+ const co=config[mode];['#tag','#title','#lead'].forEach((k,i)=>q(k).textContent=co[i]);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.key===mode));
+ q('#progress').hidden=!g;
+ if(!g)return;
+ const passed=g.filter(n=>n[4]==='done').length,pct=+(100*passed/g.length).toFixed(1),pt=focus[mode];
+ q('#progress').innerHTML='<div><b>'+passed+' / '+g.length+' · '+pct+'%</b><meter min="0" max="'+g.length+'" value="'+passed+'" aria-label="已验收节点"></meter></div><p><strong>R4 / R5 / R6 · 12 月 19 日</strong>　'+pt[1]+'</p><button data-jump="'+pt[0]+'">'+pt[2]+' ↘</button>';
+ const nodes=Object.fromEntries(g.map(n=>[n[0],n])),down=Object.fromEntries(g.map(n=>[n[0],[]]));
+ const edges=[];for(const n of g)for(const dep of deps(n)){const id=dep.replace('?','');if(nodes[id][1]>=n[1])throw Error(id);edges.push([id,n[0],dep.startsWith('?')]);down[id].push(n[0])}
+ const a=nodes[chosen],connected=new Set([chosen]);function walk(id,dir){for(const next of (dir?down[id]:deps(nodes[id]).map(s=>s.replace('?','')))){connected.add(next);walk(next,dir)}}walk(chosen,true);walk(chosen,false);
+ const w=970,h=Math.max(...g.map(x=>x[1]))*118+112,x=id=>nodes[id][2]*190+16,y=id=>nodes[id][1]*118+16;
+ if(fit)zoom=Math.max(.63,Math.min(1,(q('.scroll').clientWidth-2)/w));
+ let svg='<svg width="'+w+'" height="'+h+'"><defs>'+['#afbfbc','#137365','#cc7c37'].map((c,i)=>'<marker id="m'+i+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="'+c+'"/></marker>').join('')+'</defs>';
+ for(const [i,j,optional] of edges){
+ const b=x(i)+87,c=y(i)+72,e=x(j)+87,f=y(j)-2,hot=chosen===i||chosen===j,t=optional?2:hot?1:0;
+ const long=nodes[j][1]-nodes[i][1]>1,mid=(c+f)/2;
+ const path=long?'M'+b+' '+c+' V'+(c+14)+' H'+(nodes[i][2]<2?6:964)+' V'+(f-14)+' H'+e+' V'+f:'M'+b+' '+c+' C'+b+' '+(mid+6)+' '+e+' '+(mid-6)+' '+e+' '+f;
+ svg+='<path d="'+path+'" fill="none" stroke="'+['#afbfbc','#137365','#cc7c37'][t]+'" stroke-width="'+(hot?2.5:1.4)+'" '+(optional?'stroke-dasharray="5 4"':'')+' opacity="'+(hot?1:.7)+'" marker-end="url(#m'+t+')"/>'
+ }
+ const canvas=q('.canvas');canvas.style.cssText='width:'+w+'px;height:'+h+'px;zoom:'+zoom;
+ canvas.innerHTML=svg+'</svg>'+g.map(([id,a,b,title,status])=>'<button data-id="'+id+'" style="left:'+x(id)+'px;top:'+y(id)+'px;width:174px;height:72px" class="node '+status+(id===chosen?' sel':connected.has(id)?' linked':'')+(q('#cloud').checked&&status!=='ext'&&!['M2','M3','M5','M6','M7','A2'].includes(id)?' dim':'')+'"><span class="row"><small>'+id+'</small><span class="label">'+labels[status]+'</span></span><strong>'+title+'</strong></button>').join('');
+ q('#zoom').textContent=Math.round(zoom*100)+'%';q('#legend').innerHTML=g.length+' 项任务　'+edges.length+' 条依赖　'+Object.entries(labels).map(([k,v])=>'<span class="badge '+k+'">'+v+'</span>').join('　');
+ let show=ids=>ids.length?ids.map(v=>'<button data-jump="'+v.replace('?','')+'">'+v.replace('?','可选 · ')+' '+nodes[v.replace('?','')][3]+'</button>').join(''):'<small>无</small>';
+ q('#side').innerHTML='<div class="row"><div class="key">'+a[0]+' / '+co[0].slice(5)+'</div><span class="badge '+a[4]+'">'+labels[a[4]]+'</span></div><h2>'+a[3]+'</h2><h3>所需输入</h3><p>'+a[6]+'</p><h3>执行与产出</h3><p>'+a[7]+'</p><div class="tip">验收　'+a[8]+'</div><h3>前置任务</h3><div class="marks">'+show(deps(a))+'</div><h3>影响下游</h3><div class="marks">'+show(down[a[0]])+'</div><h3>本地备注</h3><textarea id="note" maxlength="600" placeholder="记录进度、调整或阻塞原因">'+esc(notes[mode+'-'+chosen]||'')+'</textarea>';
+ q('#note').oninput=e=>{notes[mode+'-'+chosen]=e.target.value;persist()}
+}
+function persist(){try{localStorage.setItem(key,JSON.stringify(notes))}catch{q('#err').textContent='本地存储不可用，请手工导出。'}}
+document.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset;if(!d)return;
+ if(d.key){mode=d.key;chosen=graph[mode]?.[0][0];q('.scroll').scrollTop=0;draw(true)}
+ if(d.id||d.jump){chosen=d.id||d.jump;draw();if(d.jump)q('.sel').scrollIntoView({block:'center',inline:'center'});else if(innerWidth<930)q('#side').scrollIntoView({block:'nearest'})}});
+q('#plus').onclick=()=>{zoom=Math.min(1.7,zoom+.1);draw()};q('#minus').onclick=()=>{zoom=Math.max(.4,zoom-.1);draw()};q('#fit').onclick=()=>draw(true);q('#cloud').onchange=()=>draw();
+q('#save').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({v:2,notes})],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='Pharking-Notes.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+q('#load').onclick=()=>q('#file').click();q('#file').onchange=async e=>{try{const f=e.target.files[0];if(f.size>100000)throw Error();const obj=JSON.parse(await f.text());if(obj.v!==2||!obj.notes)throw Error();for(const [k,v] of Object.entries(obj.notes)){if(!/^(build|run|learn)-[A-Z][0-9]+$/.test(k)||typeof v!=='string')throw Error()}Object.assign(notes,obj.notes);persist();draw()}catch{q('#err').textContent='文件格式错误，请使用本图导出的备注文件。'}e.target.value=''};
+const pane=q('.scroll');let drag;pane.onpointerdown=e=>{if(!e.target.closest('button')&&e.pointerType==='mouse'){drag=[e.clientX+pane.scrollLeft,e.clientY+pane.scrollTop];pane.setPointerCapture(e.pointerId);pane.classList.add('drag')}};pane.onpointermove=e=>{if(drag){pane.scrollLeft=drag[0]-e.clientX;pane.scrollTop=drag[1]-e.clientY}};pane.onlostpointercapture=()=>{drag=null;pane.classList.remove('drag')};draw(true);
+</script></body></html>

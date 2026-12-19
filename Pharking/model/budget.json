@@ -1,0 +1,59 @@
+{
+  "basis": "Local estimate only, no cloud calls. One LoRA epoch. Two passes. No cache discount, retries or unrelated jobs.",
+  "date": "2026-12-19",
+  "tariff": "https://pytrio.com/home/pricing",
+  "billing": "https://docs.pytrio.com/guide/resources/prefill-cache",
+  "model": "Qwen/Qwen3.5-4B",
+  "context": "64k",
+  "cny_per_million": {
+    "train": "4.54",
+    "prefill": "0.80",
+    "cached": "0.30",
+    "sample": "3.40"
+  },
+  "candidate_sha256": "1294329ec880ab67f9ac3ba5c739b3c6146ace02b51b1036c09e34ed384a9c2f",
+  "train_positions": 719602,
+  "candidates": 5867,
+  "distinct_normalized_texts": 2671,
+  "empty_outputs": 12,
+  "examples_with_cjk_ideographs": 9,
+  "test_cases_without_events": 0,
+  "events_without_selected_fields_omitted": 1,
+  "input_manifest_sha256": "6f14c3461d219a29fdd67f6fd1a59f9bdfbbc1108766aa94530d11d3c20573fc",
+  "reference_sha256": "6502c5ca34d46e09f1189fffff0dcbd3b3a4489eec4d531b7e0d547bebd5e3df",
+  "scenarios": [
+    {
+      "cases": 32,
+      "input_tokens_per_pass": 3055,
+      "output_limit_each": 128,
+      "train_cny": 3.26699308,
+      "prefill_both_cny": 0.004888,
+      "sample_both_at_limit_cny": 0.0278528,
+      "total_at_limit_cny": 3.29973388,
+      "reserve_percent": 20,
+      "budget_with_reserve_cny": 3.96
+    },
+    {
+      "cases": 128,
+      "input_tokens_per_pass": 11978,
+      "output_limit_each": 128,
+      "train_cny": 3.26699308,
+      "prefill_both_cny": 0.0191648,
+      "sample_both_at_limit_cny": 0.1114112,
+      "total_at_limit_cny": 3.39756908,
+      "reserve_percent": 20,
+      "budget_with_reserve_cny": 4.08
+    },
+    {
+      "cases": 968,
+      "input_tokens_per_pass": 90173,
+      "output_limit_each": 128,
+      "train_cny": 3.26699308,
+      "prefill_both_cny": 0.1442768,
+      "sample_both_at_limit_cny": 0.8425472,
+      "total_at_limit_cny": 4.25381708,
+      "reserve_percent": 20,
+      "budget_with_reserve_cny": 5.11
+    }
+  ]
+}

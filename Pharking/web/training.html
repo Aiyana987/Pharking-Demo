@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' file:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'">
+<title>Pharking · 训练进度</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#132e33;--green:#007667;--muted:#596f73;--line:#dbe4e0;--accent:#aaf3cf;--warm:#ffbd79}
+body{margin:0;background:#f2f5f2;color:var(--ink);font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:22px 28px 38px}
+h1,h2,p{margin:0}h2{font-size:19px;letter-spacing:-.3px}
+header,.row,.id,.tabs,.sync,.topline{display:flex;align-items:center;gap:10px}
+.row,header,.topline{justify-content:space-between}
+header{margin-bottom:20px;flex-wrap:wrap}header strong{font-size:22px;letter-spacing:-.8px}
+header .context{border-left:1px solid #bdcbc6;padding-left:14px;margin-left:4px;font-weight:600;color:var(--muted)}
+.sync{font-size:13px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;background:#1d9c6f;border-radius:50%;box-shadow:0 0 0 4px #d3ece1;margin-right:3px}
+.warn{background:#c16022;box-shadow:0 0 0 4px #f9dfc6}
+button{font:inherit;cursor:pointer;color:inherit;border:0;background:transparent;white-space:nowrap}button:focus-visible,svg:focus-visible{outline:3px solid #e3944f}
+#reload{border:1px solid #c4d2cc;background:#fff;border-radius:9px;padding:6px 12px;color:var(--ink);display:flex;align-items:center;gap:7px}
+#reload:hover{background:#e8f3eb}
+.hero{background:#103c40;color:#f7fefa;border-radius:21px;padding:24px 31px 20px;box-shadow:0 5px 16px #103c4009}
+h1{font-size:clamp(21px,2.5vw,29px);font-weight:600;letter-spacing:-.5px;line-height:1.2}
+.overline{color:#abd0c8;font-size:12px;letter-spacing:1.1px;margin-bottom:7px}
+.tag{background:#245452;color:var(--accent);border-radius:25px;padding:6px 15px;font-size:14px;font-weight:600;white-space:nowrap}
+.tag.alert{background:#6b4c35;color:#ffe6c9}
+.big{margin:18px 0 15px;display:flex;align-items:baseline;gap:16px;flex-wrap:wrap}
+#pct{font-size:clamp(46px,5.5vw,69px);line-height:1;letter-spacing:-2px;color:var(--accent);font-weight:600}
+#amount{font-size:19px;font-weight:600}.eta{margin-left:auto;display:flex;gap:11px;align-items:baseline;color:#c6dcd6;font-size:14px}.eta b{font-size:28px;color:#fff;letter-spacing:-.5px}
+#strip{display:grid;grid-template-columns:repeat(82,minmax(0,1fr));gap:3px}
+#strip i{height:27px;background:#356061;border-radius:3px}
+#strip .ok{background:var(--accent)}#strip .waiting{background:var(--warm)}
+#legend{font-size:13px;color:#c0dad5;flex-wrap:wrap;margin-top:10px}.sq{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;background:var(--warm)}
+.nums{border-top:1px solid #386263;display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;padding-top:15px;gap:12px}
+.nums label{font-size:13px;color:#bed6d0}.nums b{display:block;font-size:22px;font-weight:600}.nums small{font-size:14px;font-weight:400;color:#c9e2db}
+#notice{background:#fff2df;color:#894215;border-radius:12px;margin:14px 0;padding:12px 18px;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.88fr) minmax(290px,1fr);gap:17px;margin:17px 0}
+.card{padding:21px 24px;background:white;border:1px solid var(--line);border-radius:18px;min-width:0}
+.muted,footer,.desc{color:var(--muted);font-size:13px}.desc{margin-top:6px}
+.tabs{background:#eff3f0;padding:3px;border-radius:9px;gap:2px}
+.tabs button{font-size:13px;padding:5px 11px;border-radius:7px;color:var(--muted)}
+.tabs button[aria-pressed=true]{color:var(--green);background:#fff;box-shadow:0 1px 3px #26344b24;font-weight:600}
+#lossValue{color:var(--green);font-weight:600;font-size:25px;margin-right:10px}
+#plot{width:100%;display:block;height:165px;touch-action:pan-y;cursor:crosshair}
+.chartbar{display:flex;align-items:center;gap:4px;margin:6px 0 0}
+#hoverItem{font-size:13px;color:var(--muted)}
+.stages{margin-top:18px}
+.stage{position:relative;padding-left:31px;padding-bottom:19px}
+.stage:last-child{padding-bottom:0}
+.stage:not(:last-child):before{content:"";position:absolute;width:2px;top:18px;bottom:-3px;left:9px;background:#e6ece9}
+.stage.done:before{background:#7acaba}
+.stage i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;font:600 12px "Segoe UI";position:absolute;left:0;top:2px;background:#ebefee;color:#687776;border-radius:50%}
+.stage.done i{background:var(--green);color:white}
+.stage.current i{background:#fff;border:5px solid #168a79;box-shadow:0 0 0 3px #d7f0e7;color:transparent}
+.stage.current b{color:var(--green)}
+.stage.paused i{background:#f3c89e;color:#824319}
+.stage p{font-size:13px;margin-top:2px;color:var(--muted)}
+.stage b{font-weight:600;font-size:15px}
+.track{height:6px;background:#e6efeb;border-radius:10px;margin-top:8px}.track div{background:var(--green);height:100%;border-radius:10px}
+.tableWrap{overflow:auto;margin:15px 0 12px}table{border-collapse:collapse;font-size:14px;width:100%;white-space:nowrap}
+td,th{text-align:right;border-bottom:1px solid #e6ebe8;padding:10px 14px}th{font-weight:500;font-size:13px;color:var(--muted);background:#f3f7f4}td:first-child,th:first-child{text-align:left}
+tr.highlight{background:#eaf8ef;color:var(--green);font-weight:600}
+footer{margin:18px 4px 0}.wrap{flex-wrap:wrap}.wait{color:var(--muted)}.nowrap{white-space:nowrap}
+@media(max-width:800px){main{padding:16px}.grid{grid-template-columns:1fr}#strip{gap:2px}.hero{padding:22px}.card{padding:19px}.eta b{font-size:23px}.nums b{font-size:19px}}
+@media(max-width:610px){main{padding:13px}header{margin-bottom:13px}.sync{width:100%}#reload{margin-left:auto}.hero{padding:19px 17px}#strip{grid-template-columns:repeat(41,1fr);gap:3px}#strip i{height:17px}.big{gap:9px}.eta{width:100%;margin:0;gap:7px;justify-content:space-between}.eta b{font-size:20px}.nums{grid-template-columns:1fr 1fr;margin-top:13px;gap:10px 8px}.nums b{font-size:18px}.nums small{font-size:12px}.tag{font-size:12px;padding:4px 9px}#legend{gap:4px;font-size:12px}.grid{margin:13px 0;gap:13px}.card{padding:16px}h2{font-size:17px}#amount{font-size:16px}.tabs button{font-size:12px;padding:5px 8px}#plot{height:154px}#hoverItem{font-size:12px}.topline{align-items:flex-start;flex-wrap:wrap}.chartbar{flex-wrap:wrap;gap:1px}#lossValue{font-size:21px}td,th{padding:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="id"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><g transform="rotate(40 16 16)"><rect x="7" y="0" width="18" height="32" rx="9" fill="#097768"/><path d="M7 16h18v7a9 9 0 0 1-18 0Z" fill="#8ed6b6"/><path d="M7 16h18" stroke="#f2f5f2" stroke-width="2.4"/></g></svg><strong>Pharking</strong><span class="context">训练进度</span></div>
+<div class="sync"><i class="dot" id="lamp"></i><span id="sync">读取本机记录…</span><button id="reload"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M17 9a7 7 0 1 0-1 5M17 3v6h-6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>刷新</button></div>
+</header>
+<section class="hero">
+<div class="topline"><div><div class="overline">PYTRIO　 /　 R6　 /　 监督微调</div><h1>Qwen4-35B-A3B</h1></div><span id="status" class="tag" role="status">读取中</span></div>
+<div class="big"><span id="pct">—</span><span id="amount"></span><div class="eta"><span id="etaTitle">预计训练完成</span><b id="eta">—</b></div></div>
+<div id="strip" role="progressbar" aria-label="已确认的训练步数" aria-valuemin="0" aria-valuemax="82"></div>
+<div class="row" id="legend"><span id="queue"></span><span id="last"></span></div>
+<div class="nums"><div><label>已训练样本</label><b><span id="samples">—</span> <small>/ 5,234</small></b></div><div><label>训练耗时</label><b id="elapsed">—</b></div><div><label>近期平均每步</label><b id="speed">—</b></div><div><label>已完成部分估算</label><b id="cost">—</b></div></div>
+</section>
+<div id="notice" role="alert" hidden></div>
+<div class="grid">
+<section class="card">
+<div class="row wrap"><h2>训练损失</h2><div class="tabs" id="ranges"><button aria-pressed="true">全部步骤</button><button aria-pressed="false">最近 20 步</button></div></div>
+<div class="chartbar"><span id="lossValue">—</span><span id="hoverItem"></span></div>
+<svg id="plot" tabindex="0" role="img" aria-label="训练损失曲线，左右方向键逐步查看"></svg>
+<p class="desc">训练损失越低，模型越贴合训练样本。识别新文献的能力要看复测。</p>
+</section>
+<section class="card"><div class="row"><h2>任务流程</h2><span class="muted" id="start"></span></div>
+<div class="stages">
+<div class="stage"><i>1</i><b>原版模型评测</b><p id="base">等待记录</p></div>
+<div class="stage"><i>2</i><b>监督微调</b><p id="train"></p></div>
+<div class="stage"><i>3</i><b>保存微调模型</b><p id="save"></p></div>
+<div class="stage"><i>4</i><b>同题复测</b><p id="eval"></p><div class="track"><div id="evalBar"></div></div></div>
+<div class="stage"><i>5</i><b>生成对照报告</b><p id="report"></p></div>
+</div></section>
+</div>
+<section class="card">
+<div class="row wrap"><h2 id="resultTitle">识别效果对照</h2><div class="tabs" id="groups"><button aria-pressed="true">公开英文 · 128</button><button aria-pressed="false">自写中英文 · 24</button></div></div>
+<p class="desc" id="resultNote"></p>
+<div class="tableWrap"><table><thead><tr><th>模型与处理方式</th><th>综合分 F1</th><th>匹配 / 应找</th><th>格式与原词通过</th><th>错误肯定</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="desc">药名、结果原词和陈述状态都对才算匹配。综合分 F1 = 2 × 匹配数 ÷（应找数 + 列出数）。错误肯定指把否定或推测当成普通陈述。</p>
+<p class="desc">“仅去代码框”只移除回答外层的 Markdown 标记。4B 上一轮在公开英文组有 10 条未返回，按失败计。这是重复使用的测试集。</p>
+</section>
+<footer>本机只读监控　·　北京时间　·　按每百万训练位置 ¥6.44 估算，推理另计，以平台账单为准。关掉页面不影响训练。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), put=(id,x)=>{$(id).textContent=x};
+const time=(ts,seconds=true)=>new Date(ts*1000).toLocaleTimeString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false,hour:'2-digit',minute:'2-digit',...(seconds?{second:'2-digit'}:{})});
+const duration=n=>{n=Math.max(0,Math.floor(n));return [Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')};
+const fmt=n=>n.toLocaleString('en-US');
+let d,zoom=0,group=0,selected=-1,chartX=[],reading=false,failed=false;
+function tabs(id,change){
+  const buttons=[...$(id).children];
+  buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));change(i)});
+}
+tabs('ranges',i=>{zoom=i;selected=-1;plot()});
+tabs('groups',i=>{group=i;scores()});
+function scores(){
+  if(!d)return;
+  const rows=d.metrics[group?'自写中英文难例':'公开英文']||[];
+  put('resultNote',d.paired?'复测完成。8 条试跑不计入两组分数。':'训练后用相同的 152 段材料复测，另有 8 条试跑不计分。');
+  const body=$('scores');body.replaceChildren();
+  const list=rows.slice();
+  if(!d.paired)list.unshift(['35B 微调 · 原样',null]);
+  for(const [name,f,tp,gold,wrong,valid,n] of list){
+    const tr=document.createElement('tr');
+    tr.className=f==null?'wait':name.startsWith('35B 微调')?'highlight':'';
+    for(const value of [name,f==null?'待复测':(f*100).toFixed(2)+'%',n?tp+' / '+gold:'—',n?valid+' / '+n:'—',wrong??'—']){
+      const td=document.createElement('td');td.textContent=value;tr.append(td);
+    }
+    body.append(tr);
+  }
+}
+function plot(){
+  if(!d||!d.steps.length)return;
+  const n=d.steps.length, from=zoom?Math.max(0,n-20):0,to=zoom?Math.max(n-1,19):81;
+  const ai=selected>=from&&selected<n?selected:n-1;
+  const row=d.steps[ai];
+  put('lossValue',row[1].toFixed(4));put('hoverItem','第 '+(ai+1)+' 步　·　'+time(row[0])+'　·　'+row[2]+' 条样本');
+  const svg=$('plot'),w=Math.max(230,svg.clientWidth),h=svg.clientHeight,l=39,r=w-14,bot=h-24,top=12;
+  const hi=Math.ceil(Math.max(...d.steps.slice(from).map(a=>a[1]),0.01)*1.04*25)/25;
+  const X=i=>l+(r-l)*(i-from)/(to-from),Y=v=>bot-(bot-top)*v/hi;
+  const points=d.steps.slice(from).map((a,i)=>[X(i+from),Y(a[1])]);
+  chartX=points.map(([x],i)=>[x,i+from]);
+  const last=points.at(-1),str=points.map(p=>p.join(',')).join(' ');
+  let out='<defs><linearGradient id="area" x2="0" y2="1"><stop stop-color="#c7e9df"/><stop offset="1" stop-color="#f5fbf8"/></linearGradient></defs>';
+  for(let i=0;i<=4;i++){
+    const v=hi*i/4,y=Y(v);
+    out+='<path stroke="#e4ebe8" d="M'+l+' '+y+'H'+r+'"/><text fill="#627777" x="1" y="'+(y+4)+'" font-size="11">'+v.toFixed(2)+'</text>';
+  }
+  const ticks=w<415?4:6;
+  for(let i=0;i<=ticks;i++){
+    const a=Math.round(from+(to-from)*i/ticks);
+    out+='<text fill="#627777" x="'+X(a)+'" y="'+(h-5)+'" text-anchor="middle" font-size="11">'+(a+1)+'</text>';
+  }
+  out+='<polygon points="'+l+','+bot+' '+str+' '+last[0]+','+bot+'" fill="url(#area)"/><polyline points="'+str+'" stroke="#007667" fill="none" stroke-linejoin="round" stroke-width="2.5"/>';
+  out+='<path stroke="#b37d43" stroke-dasharray="3 3" d="M'+X(ai)+' '+top+'V'+bot+'"/><circle cx="'+X(ai)+'" cy="'+Y(row[1])+'" r="5" fill="#e89749" stroke="white" stroke-width="2"/>';
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);svg.innerHTML=out;
+}
+$('plot').onpointermove=e=>{
+  if(!chartX.length)return;
+  const x=e.clientX-$('plot').getBoundingClientRect().left;
+  const hit=chartX.reduce((a,b)=>Math.abs(a[0]-x)<Math.abs(b[0]-x)?a:b)[1];
+  if(hit!==selected){selected=hit;plot()}
+};
+$('plot').onpointerleave=()=>{selected=-1;plot()};
+$('plot').onkeydown=e=>{
+  if(!chartX.length||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+  e.preventDefault();
+  selected=Math.min(chartX.at(-1)[1],Math.max(chartX[0][1],(selected<0?chartX.at(-1)[1]:selected)+(e.key==='ArrowRight'?1:-1)));plot();
+};
+window.addEventListener('resize',plot);
+function tick(){
+  if(!d)return;
+  const now=Date.now()/1000, n=d.steps.length, last=d.steps.at(-1)?.[0]||d.start;
+  const stale=!d.terminal&&(failed||now-d.ts>20);
+  const waiting=!d.terminal&&!d.finished&&now-(d.saved?(d.lastReply||d.savedAt):last)>(n===82&&!d.saved?240:Math.max(120,(d.speed||35)*3));
+  const paused=d.stopped||stale||waiting;
+  let msg=d.stopped?'任务进程已停止，进度保留在最后一条有效记录。请核对运行状态后再继续。':stale?'本机进度数据暂未更新，已保留上次读数。请查看备用进度页。':waiting?'一段时间未收到新的回执，已暂停时间预估。请保持联网，无需重复启动。':'';
+  $('notice').hidden=!msg;put('notice',msg);
+  $('lamp').classList.toggle('warn',paused);
+  $('status').classList.toggle('alert',paused);
+  put('sync',(d.terminal?'记录于 ':stale?'上次同步 ': '自动同步 · ')+time(d.ts));
+  put('status',d.stopped?'等待核查':stale?'数据延迟':waiting?'等待回执':d.paired?'复测完成':d.finished?'生成报告中':d.saved?'同题复测中':n===82?'保存模型中':n?'训练中':'准备中');
+  put('elapsed',d.start?duration((n===82?last:paused?d.ts:now)-d.start):'—');
+  put('etaTitle',n===82?'训练完成时间':'预计训练完成');
+  const eta=last+(82-n)*d.speed;
+  put('eta',n===82?time(last):paused||!d.speed?'—':eta<=now?'等待回执':time(eta,false)+' 左右');
+  put('last',n?'第 '+n+' 步完成于 '+time(last)+(n<82&&!paused&&d.speed&&eta>now?'　·　约余 '+Math.ceil((eta-now)/60)+' 分钟':''):'等待第一步');
+}
+window.showTraining=function(data){
+  if(!data||d&&data.ts<d.ts)return;
+  d=data;failed=false;
+  const n=d.steps.length,q=d.queued-n,pct=(n/82*100).toFixed(1)+'%';
+  document.title=pct+' · Pharking 训练'+(d.saved?' · 复测 '+d.count+'/160':'');
+  put('pct',pct);put('amount',n+' / 82 步');
+  $('strip').setAttribute('aria-valuenow',n);
+  $('strip').innerHTML=Array.from({length:82},(_,i)=>'<i class="'+(i<n?'ok':i<d.queued?'waiting':'')+'" title="第 '+(i+1)+' 步 · '+(i<n?'已完成，损失 '+d.steps[i][1].toFixed(4):i<d.queued?'尚无回执':'未开始')+'"></i>').join('');
+  $('queue').innerHTML=q?'<span class="sq"></span>第 '+(n+1)+(q>1?'–'+d.queued:'')+' 步'+(d.stopped?'未确认':'等待回执'):n===82?'82 步均已确认':'按云端回执计数';
+  put('samples',fmt(d.steps.reduce((a,b)=>a+b[2],0)));
+  put('cost','¥'+(d.steps.reduce((a,b)=>a+b[3],0)*6.44/1e6).toFixed(2));
+  put('speed',d.speed?d.speed.toFixed(1)+' 秒':'—');
+  put('start',d.start?time(d.start)+' 开始':'');
+  const base=Object.keys(d.metrics).length>0;
+  put('base',base?'已完成 · 152 条计分，8 条试跑':'等待基线记录');
+  put('train',n===82?'全部训练步骤已确认':'已完成 '+n+' 步，还剩 '+(82-n)+' 步');
+  put('save',d.saved?'已核对保存回执':n===82?'等待平台保存回执':'训练完成后自动保存');
+  put('eval',d.count+' / 160 条返回'+(d.fail?'，'+d.fail+' 条失败':d.sent>d.count?'，已发出 '+d.sent+' 条':''));
+  $('evalBar').style.width=d.count/160*100+'%';
+  put('report',d.paired?'已生成 · 见下方对照表':d.finished?'正在整理评分':'复测完成后自动更新');
+  const ok=[base,n===82,d.saved,d.finished,d.paired];
+  document.querySelectorAll('.stage').forEach((el,i)=>{
+    const active=i===ok.indexOf(false);
+    el.className='stage '+(ok[i]?'done':active?d.stopped?'paused':'current':'');
+    el.querySelector('i').textContent=ok[i]?'✓':active&&d.stopped?'!':i+1;
+  });
+  tick();plot();scores();
+};
+function refresh(){
+  if(reading)return;
+  reading=true;
+  const s=document.createElement('script');
+  s.src='./Pharking-Training.js?ts='+Date.now();
+  s.onload=s.onerror=e=>{reading=false;s.remove();failed=e.type==='error';tick();if(!d)put('sync','等待本机进度数据')};
+  document.head.append(s);
+}
+window.showTraining(/*INITIAL*/null);
+refresh();setInterval(tick,1000);
+setInterval(()=>{if(!d?.terminal&&!document.hidden)refresh()},4000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+$('reload').onclick=refresh;
+</script>
+</body>
+</html>

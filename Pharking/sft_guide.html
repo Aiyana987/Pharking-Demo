@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pharking · 逐项读懂评测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#153632;font:16px/1.65 'Microsoft YaHei',sans-serif}main{max-width:1040px;margin:auto;padding:24px}
+header,nav,.spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #b1c5ba;padding:0 0 14px;color:#146e62}strong{font-size:22px;letter-spacing:.3px}
+h1{font-size:clamp(24px,4vw,36px);margin:18px 0 0;line-height:1.42}p{margin:6px 0 14px;color:#46615e}h2{font-size:19px;margin:0}small{color:#516c65}
+button,select{font:inherit;color:inherit;background:transparent;border:1px solid #95b3aa;border-radius:7px;padding:6px 12px;cursor:pointer;font-size:14px}
+button[aria-pressed=true]{background:#105d53;color:#fff;border-color:#105d53}button:disabled{opacity:.55;cursor:default}
+nav{justify-content:flex-start;margin:18px 0}section{padding:22px 24px;background:#fffefa;border:1px solid #d5e0d8;border-radius:14px;margin:10px 0 18px}
+.stats,.calc{display:grid;grid-template-columns:repeat(5,1fr);gap:15px;margin:14px 0 20px}.stats div{border-top:2px solid #afc4b9;padding:10px 0 0}.stats div:nth-child(3){border-color:#168270;color:#137565}.stats div:nth-child(n+4){border-color:#d19b67;color:#984917}
+b{font-size:30px;display:block;line-height:1.3;font-variant-numeric:tabular-nums}.calc{grid-template-columns:1fr 1fr 1.15fr;margin-bottom:10px}
+.calc div{background:#edf3ef;padding:16px;border-radius:9px}.calc div:last-child{color:white;background:#0a524e}.calc b{margin:5px 0}.calc span{font-size:14px}
+figure{margin:0}.line{display:flex;align-items:center;gap:12px;margin:8px 0}.line label{width:76px;font-size:14px}.bar{background:#f0ebe2;flex:1;height:18px;border-radius:4px;overflow:hidden}.bar i{display:block;background:#148374;height:100%}.line output{font-size:14px;min-width:90px}
+#note{border-left:3px solid #c07736;padding-left:14px;color:#764318}details{border-top:1px solid #dee4df;padding:10px 0}summary{cursor:pointer;font-weight:600}details p{margin:8px 0 2px}
+@media(max-width:680px){main{padding:14px}section{padding:14px}.stats,.calc{gap:6px}.stats div{font-size:13px}b{font-size:24px}.calc{grid-template-columns:1fr}.calc div{padding:10px 14px}.calc b{display:inline;margin-left:10px}.calc span{display:block}nav{gap:6px;margin:10px 0}button{padding:4px 8px}.line{gap:4px}header small{font-size:12px}}
+</style>
+<main><header><strong>Pharking</strong><small>药物安全文献复核　/　模型实测</small></header>
+<h1>模型找到了多少，又多列了多少？</h1>
+<p>一段文献可能有多组信息。药名、结果原词、对应关系和陈述状态都匹配，才算对上一组。</p>
+<div class="spread"><h2>选择一组实测结果</h2><select id="split" aria-label="评测材料"><option value="test">128 段公开英文文献</option><option value="probe">24 段自写中英文难例</option></select></div>
+<nav id="tabs" aria-label="选择模型"></nav>
+<section aria-live="polite"><div class="spread"><h2 id="model"></h2><small id="exact"></small></div>
+<div id="stats" class="stats"></div>
+<figure><div class="line"><label>模型列出</label><div class="bar"><i></i></div><output></output></div>
+<div class="line"><label>参考应找</label><div class="bar"><i></i></div><output></output></div>
+<small>绿色部分表示对上的比例。上面看模型列出的组合，下面看参考答案中的组合。</small></figure>
+<div id="calc" class="calc"></div>
+<p id="note"></p><small>陈述状态写错一次，会同时造成一项漏掉和一项多列。综合分不等于整段正确率。</small></section>
+<section><h2>看一个例子</h2>
+<p>“服用制剂癸后发生头晕，同时否认耳鸣。”参考答案有两组。若模型把头晕和耳鸣都写成已发生，只有头晕那一组对上。此时两组中对上一组，综合分为 50%，整段没有全对。</p>
+<small>示例仅用于说明计分。两批材料分别统计，未做临床有效性验证。离线文件只包含汇总数字，重新生成后需刷新页面。</small></section>
+<section><h2>术语速查</h2><p>点击展开说明</p><!--GLOSSARY--></section></main>
+<script>
+const groups=/*SCORES*/null, el=id=>document.getElementById(id);
+let active=groups.test.lora?'lora':'flash';
+function pct(x,y){return y?(100*x/y).toFixed(2)+'%':'无分母'}
+function paint(){
+ const g=groups[el('split').value],m=g[active],n=m.tp,a=m.predicted,b=m.gold;
+ el('tabs').replaceChildren();
+ for(const key of ['cpu','base','lora','flash']){
+ const t=document.createElement('button');t.textContent=g[key]?.name||({cpu:'传统算法',base:'原版',lora:'微调后',flash:'DeepSeek Flash'}[key]+' · 待实测');
+ t.disabled=!g[key];t.setAttribute('aria-pressed',String(key===active));t.onclick=()=>{active=key;paint()};el('tabs').append(t)}
+ el('model').textContent=m.name;el('exact').textContent='整段匹配 '+m.exact+' / '+m.n+' 段（'+pct(m.exact,m.n)+'）';
+ el('stats').innerHTML=['应找','列出','对上','漏掉','多列'].map((s,i)=>'<div>'+s+'<b>'+[b,a,n,m.missed,m.extra][i]+'</b></div>').join('');
+ document.querySelectorAll('.line').forEach((r,i)=>{const total=i?b:a;r.querySelector('i').style.width=total?100*n/total+'%':'0%';r.querySelector('output').textContent=n+' / '+total+' 组'});
+ el('calc').innerHTML=[['精确率',pct(n,a),n+' ÷ '+a+' · 列出的有多少对'],['召回率',pct(n,b),n+' ÷ '+b+' · 应找的找到多少'],['综合分 F1',pct(2*n,a+b),'2 × '+n+' ÷ ('+a+' + '+b+')']].map(x=>'<div>'+x[0]+'<b>'+x[1]+'</b><span>'+x[2]+'</span></div>').join('');
+ el('note').textContent='还要检查 '+m.caution+' 组把否定或推测当普通陈述的情况。另有 '+m.invalid+' 段未通过输出校验或缺少回答，评分时保留这些段落。';
+}
+el('split').onchange=paint;paint();
+</script></html>

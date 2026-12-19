@@ -1,0 +1,18 @@
+{
+  "doc": {
+    "id": "invented-04",
+    "language": "zh",
+    "blocks": [
+      {
+        "location": "段落 1",
+        "text": "🧾 服用阿莫西林后出现皮疹，未出现恶心。随访又提及皮疹。",
+        "method": "native",
+        "error": null
+      }
+    ]
+  },
+  "target": "阿莫西林",
+  "replies": {
+    "72b908e8681350f51c1c3c1341a0d4a7e90640bccded46f149250183efa0e864": "{\"events\":[{\"drug\":[\"阿莫西林\"],\"indication\":[],\"effect\":[\"皮疹\"],\"status\":\"reported\"},{\"drug\":[\"阿莫西林\"],\"indication\":[],\"effect\":[\"恶心\"],\"status\":\"negated\"}]}"
+  }
+}

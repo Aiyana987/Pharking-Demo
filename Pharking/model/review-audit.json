@@ -1,0 +1,19 @@
+{
+  "scope": "English PHEE test, target omitted. All candidate rows including unclear and negated. Exact drug/effect strings per annotated event, deduplicated per input. Retrieval only. No polarity, causality, precision or time-saving claim.",
+  "weights_sha256": "69a014214785edeea2654ec39cc122ed8772b9f926f9c1a02730461f8475c124",
+  "engine_sha256_lf_normalized": "f4de263890847c0311cdbb978fe110e838663f01515c3b3012b0b6bae4c5bcc2",
+  "texts": 968,
+  "missing_term_only": 485,
+  "texts_with_candidates": 843,
+  "rows": 2069,
+  "unclear_rows": 1132,
+  "texts_with_reference_pairs": 884,
+  "unique_reference_pairs": 1132,
+  "pairs_found": 496,
+  "texts_all_pairs_found": 387,
+  "texts_no_pair_found": 454,
+  "missing_drug_only": 75,
+  "missing_both": 76,
+  "surface_pair_recall": 0.43816,
+  "unclear_row_share": 0.54712
+}

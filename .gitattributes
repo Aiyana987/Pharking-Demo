@@ -1,0 +1,6 @@
+Pharking/** -text
+*.pdf binary
+*.mp4 binary
+*.zip binary
+*.gz binary
+test_workbench.py -text

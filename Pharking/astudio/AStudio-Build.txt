@@ -1,0 +1,30 @@
+【独立开发任务 · 请在已完成一次案例查证后使用】
+
+你接手的是 Pharking 药物安全文献复核工作台的一个独立模块，主应用和下面的接口已经由项目方提供。请完成“核验结果导入前的证据检查器”。本轮只做这个模块，保持原应用不变。你实际写的代码、工具执行、失败和修复才属于本轮工作。没有运行工具的能力就明确指出卡在哪一步。不要伪造测试结果。
+
+一、给定的完整背景
+
+本地程序按页和句索引原文，用英文 CPU 词段模型、中文词表、规则和上下文补读定位药名、事件、用药原因及否定。PV 人员逐条确认、排除或补录。人工纠错只有经过复核、授权和去重才可进入本地训练候选。现有 Python HTTP 服务负责存储与导出，SQLite 持久化。你不需要训练模型、写 UI 或接入数据库。
+
+AStudio 的独立查证从第 2 句开始，按需要补读邻句，输出一份 JSON。现在主程序检查引文能否逐字匹配，但没有检查相同目标词是否被重复提交或对同一词同时给出相反状态。请在交给主程序前检查这两种问题。不得修改或猜测任何判断。
+
+二、给定工具和数据契约
+
+当前目录已有项目方提供的 tool.py、cases.json，只读，不可覆盖。tool.py 对外接口如下。不要用网络、安装依赖或读其他目录。
+from tool import run
+start = run("start", case_id)
+# 返回 case_id、target、sid、text、total，sid 为 2
+sentence = run("read", case_id, sid)
+# 返回 case_id、sid、text、text_hash
+只对当前给定的同一案例读句，读取同一 sid 时使用本地缓存。
+JSON 形状（尖括号是字段说明，不是答案）
+{"case_id":"<给定编号>","target":"<目标原词>","items":[{"term":"<起始句原词>","status":"<event 或 negated 或 unclear>","reason":"<一句依据>","evidence":[{"sid":2,"quote":"<逐字原文>"}]}]}
+每案一份，items 为 1 至 25 项。注意 bool 在 Python 中是 int 的子类，sid 必须用 type(sid) is int 检验。不得以“模型判断合理”替代原文校验。
+
+三、本轮交付
+
+只新建 check_evidence.py 和 test_check_evidence.py，Python 标准库。
+1. 实现 check(payload, reader=run) 返回问题列表。每项有 code 和位置 path。检查编号、target、必填字段、状态、数组、sid 范围、quote 确实在对应原句中、每项的第 2 句引文包含 term，event 另有含药名的引文。空串无效。重复的 term 同状态记 DUPLICATE，冲突记 CONFLICT。不同词出现不同状态是正常情况。只读报告，绝不修改输入或把通过当成真实性认证。
+2. 命令 python -X utf8 check_evidence.py result.json 读用户保存的本轮输出，返回 JSON {"ok":布尔值,"issues":问题列表}，通过退出 0，未通过退出 1。没有 result.json 时不合成平台输出，只运行测试。
+3. 使用 unittest 和自写 reader 注入“甲词、乙词、制剂X”等无临床意义的假数据，覆盖合法、错句、越界、布尔 sid、缺少药名引文、同项重复、状态冲突、两个不同词及空数组。每个测试核对实际错误码并保证输入未被改写。不要把测试夹具写成平台回包。
+4. 真实执行 python -X utf8 -m unittest -v test_check_evidence。若失败只修新建文件并复跑，保留失败轨迹。回答里列实际生成文件、真实运行命令、通过和失败数、已知限制。若有用户提供的真实 result.json，再跑命令行校验，保留真实差异，不改案例或原始结果。停止于交付这两个文件，不得宣传已经合入主应用。
