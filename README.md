@@ -2,7 +2,13 @@
 
 [**打开交互演示**](https://aiyana987.github.io/Pharking-Demo/)　·　[**80 秒实机录像**](https://aiyana987.github.io/Pharking-Demo/video.html)　·　[下载工作台](https://raw.githubusercontent.com/Aiyana987/Pharking-Demo/main/Pharking-Workbench.zip)　·　[一页案例卡](Pharking-Case.pdf)
 
+[**研究报告 · 9 页**](Pharking-Research.pdf)　·　[**工作台操作图解 · 4 页**](Pharking-Guide.pdf)　·　[下载统计表](Pharking-Metrics.csv)　·　[原始汇总数据](Pharking-Metrics.json)
+
+[工作台与离线 OCR 组件](https://github.com/Aiyana987/Pharking-Demo/releases/tag/workbench-imports-v2)　·　[4B 微调参数与 Q8、BF16 重建工具](https://github.com/Aiyana987/Pharking-Demo/releases/tag/pharking-4b-r5)
+
 一条文献记录里，哪些词描述了用药原因，哪些词描述了用药后发生的事？Pharking 把每条候选和原句放在一起，供复核人核对、修订、排除和导出。复核人授权保留的修改可进入训练候选池。
+
+研究报告第 3 页介绍原文定位、抽取和复核架构，第 4 页记录 AStudio 平台查证与工具调用，第 5–7 页列出训练配置、精确率、召回率、F1、成本及耗时，第 8 页分析错误和反馈流程。两次开发期微调均由独立训练脚本完成。工作台的反馈演练只生成待审批任务，未用本轮人工反馈再次训练。
 
 ## 下载包完整性更新
 
