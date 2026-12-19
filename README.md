@@ -4,6 +4,14 @@
 
 一条文献记录里，哪些词描述了用药原因，哪些词描述了用药后发生的事？Pharking 把每条候选和原句放在一起，供复核人核对、修订、排除和导出。复核人授权保留的修改可进入训练候选池。
 
+## 下载包完整性更新
+
+请重新下载最新的 [Pharking-Workbench.zip](https://aiyana987.github.io/Pharking-Demo/Pharking-Workbench.zip)，解压到新文件夹。原有运行库和个人记录请先保留。包内含 13 个测试文件、127 项测试、启动与审计脚本及文字 PDF 和 Office 解析依赖。双击 setup-offline.cmd 可在断网环境自检。图片和扫描件另需可选 OCR 组件，详情见包内 README.md。
+
+在 Pharking 文件夹执行 python -B -X utf8 -m unittest discover -v。未安装扫描识别或专项训练依赖时，对应测试标为跳过。评委演练无需 PyTRIO 账号。
+
+SHA-256　861031d8e3694a51bd90553f624a9008e160ed05c4211828e3f7b3b46a769c26
+
 ## 两种体验方式
 
 **在浏览器里核对一次判断。** 选择一个自写样例，在原文旁对照模型的实测输出。页面包含 24 段中英文自写材料、6 种方法的对照结果和公开英文材料的汇总统计。这里回放已经完成的推理，无需登录或填写密钥。也可[下载离线网页](https://raw.githubusercontent.com/Aiyana987/Pharking-Demo/main/Pharking-Judge.html)后用浏览器打开。
